@@ -20,8 +20,8 @@ module.exports = {
     jwtSecret: env.JWT_SECRET || crypto.randomBytes(48).toString('hex'),
     // Demo sandbox (quick account switching + reset) is opt-in for production.
     demoMode: env.DEMO_MODE ? env.DEMO_MODE === 'true' : !production,
-    // FRONTEND_URL is the deployed frontend. CORS_ORIGIN can list more addresses.
-    corsOrigins: ([env.FRONTEND_URL, env.CORS_ORIGIN].filter(Boolean).join(',') || 'http://localhost:5173,http://127.0.0.1:5173').split(',').map((s) => s.trim().replace(/\/$/, '')).filter(Boolean),
+    // FRONTEND_URL is the deployed frontend. CORS_ORIGIN can list more addresses. In production no other site is allowed by default.
+    corsOrigins: ([env.FRONTEND_URL, env.CORS_ORIGIN].filter(Boolean).join(',') || (production ? '' : 'http://localhost:5173,http://127.0.0.1:5173')).split(',').map((s) => s.trim().replace(/\/$/, '')).filter(Boolean),
     db: {
         // auto: MySQL when DB_HOST is set, otherwise the local database. A configured
         // MySQL server is never swapped for the local one behind the user's back.
