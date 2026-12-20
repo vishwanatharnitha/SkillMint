@@ -140,12 +140,16 @@ const resetDemo = () => db.tx(async () => {
     await seedDemo();
 });
 /* Seeds a missing sandbox, or refreshes one whose deadlines have gone by. */
-async function ensureDemo() {
+async function demoIsStale() {
     const row = await db.get("SELECT MIN(deadline) AS first FROM gigs WHERE workspace = 'demo' AND status = 'open'");
-    if (!row?.first || row.first < istDate()) { await resetDemo(); return true; }
-    return false;
+    return !row?.first || row.first < istDate();
 }
-module.exports = { seedDemo, resetDemo, ensureDemo, ACCOUNTS, DEMO_PASSWORD, mail };
+async function ensureDemo() {
+    if (!await demoIsStale()) return false;
+    await resetDemo();
+    return true;
+}
+module.exports = { seedDemo, resetDemo, ensureDemo, demoIsStale, ACCOUNTS, DEMO_PASSWORD, mail };
 
 if (require.main === module) {
     require('./migrate')().then(resetDemo)

@@ -47,6 +47,7 @@ This work was written with the help of Claude, an AI coding assistant. Mention t
 
 - Simulated wallet in Earnings: balance, four-step withdrawal, receipt and transaction history, with refunds for failed transfers.
 - Practice payment methods in Privacy and settings. An employer sees the newest one, partly hidden, while a payment is due.
+- Vercel setup: `vercel.json` with a frontend and a backend service on one domain, and a backend entry that prepares the database on the first request.
 - New tables: `payout_methods`, `withdrawals` and `withdrawal_events`.
 
 **1.4.0**

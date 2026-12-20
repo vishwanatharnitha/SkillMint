@@ -6,10 +6,13 @@ Run on 20 December 2026, on Windows 11 on MySQL 8.4.6 and on the built-in SQLite
 
 | Check | Result |
 | --- | --- |
-| Backend tests on SQLite (`npm test`) | 26 of 26 passed |
-| Backend tests on MySQL (`npm run test:mysql`) | 26 of 26 passed. The workflow tests use MySQL; the upgrade and outage tests set up their own database |
+| Backend tests on SQLite (`npm test`) | 29 of 29 passed |
+| Backend tests on MySQL (`npm run test:mysql`) | 29 of 29 passed. The workflow tests use MySQL; the upgrade and outage tests set up their own database |
 | Frontend lint | No problems |
 | Frontend build | Succeeded. 131 kB of script after compression |
+| `vercel.json` against Vercel's official schema | Valid |
+| The live workflow through a local copy of the `vercel.json` routes, with the Vercel entry and production settings, on MySQL | Passed |
+| Three copies of the app preparing the database at the same moment | Set up once |
 | `npm audit`, both projects | 0 vulnerabilities |
 | Clean install, build and production start from a fresh copy | Passed |
 | Production without `JWT_SECRET` | Refuses to start, as intended |
@@ -90,7 +93,7 @@ On the final build, the only console error in the story was the expected one fro
 ## Not tested
 
 - A hosted MySQL service, or MySQL over TLS
-- Any hosted deployment
+- Any hosted deployment. Vercel's own build could not run locally, because Windows Application Control blocked one of its tools
 - Firefox, Safari or a physical phone
 - A screen reader
 - Load or many people at once

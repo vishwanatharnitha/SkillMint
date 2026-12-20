@@ -1,9 +1,12 @@
 const crypto = require('crypto');
+const fs = require('fs');
+const os = require('os');
 const path = require('path');
 require('dotenv').config({ path: path.join(__dirname, '.env'), quiet: true });
 
 const env = process.env;
-const production = env.NODE_ENV === 'production';
+const vercel = ['production', 'preview'].includes(env.VERCEL_ENV); // a real deployment, not `vercel dev`
+const production = env.NODE_ENV === 'production' || vercel;
 
 if (production && !env.JWT_SECRET) {
     throw new Error('JWT_SECRET must be set in production. See .env.example.');
@@ -11,6 +14,7 @@ if (production && !env.JWT_SECRET) {
 
 module.exports = {
     production,
+    vercel,
     port: Number(env.PORT) || 5000,
     // Without a configured secret, development uses a random one per start.
     jwtSecret: env.JWT_SECRET || crypto.randomBytes(48).toString('hex'),
@@ -28,7 +32,10 @@ module.exports = {
         password: env.DB_PASSWORD || '',
         database: env.DB_NAME || 'skillmint_db',
         ssl: env.DB_SSL === 'true',
-        sslCa: env.DB_SSL_CA, // path to the provider's CA certificate, when it uses its own
-        sqliteFile: env.SQLITE_FILE || path.join(__dirname, 'data', 'first500-demo.sqlite'),
+        // The provider's own CA certificate, when it has one: a file path or the text itself.
+        readCa: () => env.DB_SSL_CA && (env.DB_SSL_CA.includes('BEGIN CERTIFICATE') ? env.DB_SSL_CA.replace(/\\n/g, '\n') : fs.readFileSync(env.DB_SSL_CA, 'utf8')),
+        // Vercel can run several copies of the app, and small databases allow few connections.
+        poolSize: Number(env.DB_POOL_SIZE) || (vercel ? 4 : 10),
+        sqliteFile: env.SQLITE_FILE || path.join(vercel ? os.tmpdir() : path.join(__dirname, 'data'), 'first500-demo.sqlite'),
     },
 };

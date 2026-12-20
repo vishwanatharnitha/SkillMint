@@ -430,6 +430,11 @@ CREATE TABLE IF NOT EXISTS revoked_tokens (
     INDEX idx_revoked_expiry (expires_at)
 );
 
+CREATE TABLE IF NOT EXISTS app_state (
+    name VARCHAR(40) PRIMARY KEY,
+    value VARCHAR(100) NOT NULL
+);
+
 -- Columns added to the original SkillSwap tables
 ALTER TABLE users ADD COLUMN full_name VARCHAR(120);
 ALTER TABLE users ADD COLUMN account_type VARCHAR(10) NOT NULL DEFAULT 'student';

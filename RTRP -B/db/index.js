@@ -18,19 +18,23 @@ const offlineStore = new AsyncLocalStorage();
 async function mysqlDriver() {
     const mysql = require('mysql2/promise');
     const c = config.db;
+    const ca = c.ssl && c.readCa();
     const server = {
         host: c.host || 'localhost', port: c.port, user: c.user, password: c.password, connectTimeout: 8000,
-        ssl: c.ssl ? { ...(c.sslCa && { ca: fs.readFileSync(c.sslCa) }) } : undefined,
+        ssl: c.ssl ? { ...(ca && { ca }) } : undefined,
         // MySQL 8 logins need this without TLS. Only safe when MySQL is on this machine,
         // so a remote server has to use DB_SSL=true.
         allowPublicKeyRetrieval: ['localhost', '127.0.0.1', '::1'].includes(c.host || 'localhost'),
     };
     const pool = mysql.createPool({
         ...server, database: c.database,
-        waitForConnections: true, connectionLimit: 10, queueLimit: 0,
+        waitForConnections: true, connectionLimit: c.poolSize, queueLimit: 0,
+        ...(config.vercel && { maxIdle: 1, idleTimeout: 5000 }),
         dateStrings: true, charset: 'utf8mb4',
         stringifyObjects: true, // never expand objects into SQL fragments
     });
+    // Closes idle connections before Vercel pauses the app.
+    if (config.vercel) require('@vercel/functions').attachDatabasePool(pool.pool);
     const wrap = (conn) => ({
         async all(sql, params) { return (await conn.query(sql, params))[0]; },
         async run(sql, params) {
@@ -55,6 +59,15 @@ async function mysqlDriver() {
                 await conn.commit();
                 return out;
             } catch (e) { await conn.rollback().catch(() => {}); throw e; } finally { conn.release(); }
+        },
+        /* Run fn while holding a lock that every copy of the app respects. */
+        async exclusive(fn) {
+            const conn = await pool.getConnection();
+            try {
+                const [[row]] = await conn.query("SELECT GET_LOCK(CONCAT(DATABASE(), '.setup'), 50) AS ok");
+                if (!row.ok) throw Object.assign(new Error('Another copy of the app is still preparing the database.'), { code: 'DB_DOWN' });
+                try { return await fn(); } finally { await conn.query("SELECT RELEASE_LOCK(CONCAT(DATABASE(), '.setup'))"); }
+            } finally { conn.release(); }
         },
         close: () => pool.end(),
     };
@@ -87,13 +100,14 @@ function sqliteDriver(file) {
             raw.exec('BEGIN');
             try { const out = await fn(exec); raw.exec('COMMIT'); return out; } catch (e) { raw.exec('ROLLBACK'); throw e; }
         }),
+        exclusive: (fn) => fn(),
         close: async () => raw.close(),
     };
 }
 
 const usesMysql = config.db.driver === 'mysql' || (config.db.driver !== 'sqlite' && Boolean(config.db.host || config.production));
 const base = () => offlineStore.getStore() || driver;
-const DOWN = ['DB_DOWN', 'ECONNREFUSED', 'ECONNRESET', 'ENOTFOUND', 'EAI_AGAIN', 'ETIMEDOUT', 'EHOSTUNREACH', 'EPIPE', 'PROTOCOL_CONNECTION_LOST', 'PROTOCOL_ENQUEUE_AFTER_FATAL_ERROR', 'ER_CON_COUNT_ERROR', 'ER_SERVER_SHUTDOWN', 'ER_ACCESS_DENIED_ERROR', 'ER_DBACCESS_DENIED_ERROR', 'ER_BAD_DB_ERROR'];
+const DOWN = ['DB_DOWN', 'ECONNREFUSED', 'ECONNRESET', 'ENOTFOUND', 'EAI_AGAIN', 'ETIMEDOUT', 'EHOSTUNREACH', 'EPIPE', 'PROTOCOL_CONNECTION_LOST', 'PROTOCOL_ENQUEUE_AFTER_FATAL_ERROR', 'ER_CON_COUNT_ERROR', 'ER_SERVER_SHUTDOWN', 'ER_ACCESS_DENIED_ERROR', 'ER_DBACCESS_DENIED_ERROR', 'ER_BAD_DB_ERROR', 'HANDSHAKE_SSL_ERROR', 'HANDSHAKE_NO_SSL_SUPPORT'];
 async function connect() {
     if (base()) return base();
     driver = usesMysql ? await mysqlDriver() : sqliteDriver(config.db.sqliteFile);
@@ -128,6 +142,7 @@ const db = {
     get: async (sql, params) => (await current().all(sql, bind(params)))[0],
     run: async (sql, params) => current().run(sql, bind(params)),
     tx: async (fn) => { if (txStore.getStore()) return fn(); current(); return base().tx((conn) => txStore.run(conn, fn)); },
+    exclusive: (fn) => base().exclusive(fn),
     insert(table, row) {
         const keys = Object.keys(row);
         return db.run(`INSERT INTO ${table} (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')})`, Object.values(row)).then((r) => r.lastID);

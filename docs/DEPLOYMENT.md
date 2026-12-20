@@ -4,7 +4,31 @@
 
 You need a hosted MySQL 8 database, and Node.js 22.13 or newer on the server.
 
-## Option 1: one service on Render
+## Option 1: one project on Vercel
+
+`vercel.json` defines two services in one project, on one domain. Services are a Vercel beta, available on every plan.
+
+| Service | Folder | Public path |
+| --- | --- | --- |
+| `backend` | `RTRP -B` (Express) | `/api/` and everything under it |
+| `frontend` | `RTRP -F` (React, Vite) | Everything else |
+
+There are no bindings, because the frontend runs in the visitor's browser and calls `/api` on the same address. `legacy/skillswap` is not a service and is left out of the upload.
+
+1. Create a hosted MySQL 8 database.
+2. In Vercel, import the repository. Keep the root directory as the repository root.
+3. Before deploying, add the settings below as environment variables. `NODE_ENV` and `FRONTEND_URL` are not needed.
+4. In the project's function settings, choose the region closest to the database. A distant database makes every page slow.
+5. Deploy, then open `/api/health`. It should return `{"status":"ok","database":"mysql","connected":true}`.
+
+How it differs from a normal server:
+
+- `RTRP -B/index.js` is the entry. The first request creates missing tables, and later starts skip that step. The very first one can take a while.
+- Each copy of the app uses up to 4 database connections. Change this with `DB_POOL_SIZE`.
+- Request limits are counted per copy of the app, so they are looser than on one server. A public release should move them to a shared store.
+- The optional demo during a database outage is temporary and can differ between copies of the app.
+
+## Option 2: one service on Render
 
 The backend serves the built frontend, so there is one address and no CORS setup.
 
@@ -18,13 +42,6 @@ Never use `localhost` as the API address in production. Set `DB_SSL` to `false` 
 
 For a short demo without MySQL, set `DB_DRIVER` to `sqlite`. Data is lost whenever the service restarts.
 
-## Option 2: frontend on Vercel, backend on Render
-
-1. Deploy the backend as above.
-2. In Vercel, import the repository and set the root directory to `RTRP -F`. `vercel.json` handles page addresses.
-3. Set `VITE_API_BASE_URL` to `https://your-backend-address/api`.
-4. On the backend, set `FRONTEND_URL` to your Vercel address.
-
 ## Settings
 
 | Variable | Needed | Notes |
@@ -34,8 +51,9 @@ For a short demo without MySQL, set `DB_DRIVER` to `sqlite`. Data is lost whenev
 | `DB_DRIVER` | Yes | `mysql` |
 | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `DB_SSL` | Yes | From your provider |
 | `DEMO_MODE` | No | `true` shows demo accounts and lets anyone reset them |
-| `DB_SSL_CA` | Some providers | Path to the provider's CA file |
-| `FRONTEND_URL` | Option 2 only | Your frontend address. Put further addresses in `CORS_ORIGIN`, separated by commas |
+| `DB_SSL_CA` | Some providers | The provider's CA certificate: paste its text, or give a file path |
+| `DB_POOL_SIZE` | No | Most database connections per copy of the app |
+| `FRONTEND_URL` | No | Only if the frontend is on another address. Put further addresses in `CORS_ORIGIN`, separated by commas |
 
 ## After deploying
 

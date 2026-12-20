@@ -23,6 +23,15 @@ app.use((req, res, next) => {
     next();
 });
 app.use('/api', cors({ origin: config.corsOrigins }), rateLimit({ windowMs: 60000, max: 600 }), (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
+/* On hosts that start on demand, the first request prepares the database. */
+app.use('/api', async (req, res, next) => {
+    if (!app.locals.ready) return next();
+    try { await app.locals.ready(); } catch (e) {
+        // The health check and the offline demo have their own answer to an outage.
+        if (!db.isUnavailable(e) || !(req.path === '/health' || req.get('X-Offline-Demo') === '1')) throw e;
+    }
+    return next();
+});
 app.use(express.json({ limit: '100kb' }));
 app.use((req, res, next) => { req.body ??= {}; next(); });
 

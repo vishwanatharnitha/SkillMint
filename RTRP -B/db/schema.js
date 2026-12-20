@@ -47,6 +47,8 @@ const tables = [
     ['withdrawal_events', ['#id', ref('withdrawal_id', 'withdrawals'), 'status VARCHAR(12) NOT NULL', 'created_at DATETIME NOT NULL'], { unique: [['uq_withdrawal_event', 'withdrawal_id, status']] }],
     // Sessions ended by logging out, kept until they would have expired anyway.
     ['revoked_tokens', ['jti VARCHAR(36) PRIMARY KEY', 'expires_at DATETIME NOT NULL'], { index: [['idx_revoked_expiry', 'expires_at']] }],
+    // Which schema version was set up last, so a fresh start can skip the check.
+    ['app_state', ['name VARCHAR(40) PRIMARY KEY', 'value VARCHAR(100) NOT NULL']],
 ];
 
 // Columns added to the original tables. Existing rows stay valid.
