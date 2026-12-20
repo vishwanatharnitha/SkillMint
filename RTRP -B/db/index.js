@@ -46,7 +46,7 @@ async function mysqlDriver() {
         if (e.code !== 'ER_BAD_DB_ERROR') { await pool.end(); throw e; }
         // First run: create the database if this user is allowed to.
         const conn = await mysql.createConnection(server);
-        try { await conn.query('CREATE DATABASE IF NOT EXISTS ?? CHARACTER SET utf8mb4', [c.database]); } finally { await conn.end(); }
+        try { await conn.query('CREATE DATABASE IF NOT EXISTS ?? CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci', [c.database]); } finally { await conn.end(); }
         await pool.query('SELECT 1');
     }
     return {
@@ -54,6 +54,8 @@ async function mysqlDriver() {
         async tx(fn) {
             const conn = await pool.getConnection();
             try {
+                // After waiting for a lock, read what others just saved and not an older copy.
+                await conn.query('SET TRANSACTION ISOLATION LEVEL READ COMMITTED');
                 await conn.beginTransaction();
                 const out = await fn(wrap(conn));
                 await conn.commit();
@@ -128,7 +130,7 @@ const db = {
     get driver() { const d = base(); return d && { name: d.name, label: d.label }; },
     get offline() { return Boolean(offlineStore.getStore()); },
     isUnavailable: (e) => DOWN.includes(e?.code),
-    isConflict: (e) => ['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT'].includes(e?.code),
+    isConflict: (e) => ['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT'].includes(e?.code) || e?.errno === 9007, // 9007: TiDB write conflict
     /* Run fn against the separate local demo database. Only for visitors who chose it. */
     async withOfflineDemo(prepare, fn) {
         local ||= (async () => {

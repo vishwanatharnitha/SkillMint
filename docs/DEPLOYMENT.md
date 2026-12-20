@@ -15,10 +15,10 @@ You need a hosted MySQL 8 database, and Node.js 22.13 or newer on the server.
 
 There are no bindings, because the frontend runs in the visitor's browser and calls `/api` on the same address. `legacy/skillswap` is not a service and is left out of the upload.
 
-1. Create a hosted MySQL 8 database.
+1. Create a hosted MySQL 8 database. TiDB Cloud Starter is MySQL-compatible and has a free plan without a card. Its Vercel integration fills in the `TIDB_` variables, which the app reads, so no `DB_` values are needed.
 2. In Vercel, import the repository. Keep the root directory as the repository root.
 3. Before deploying, add the settings below as environment variables. `NODE_ENV` and `FRONTEND_URL` are not needed.
-4. In the project's function settings, choose the region closest to the database. A distant database makes every page slow.
+4. Create the database in Singapore, or change `regions` in `vercel.json` to the region closest to it. A distant database makes every page slow.
 5. Deploy, then open `/api/health`. It should return `{"status":"ok","database":"mysql","connected":true}`.
 
 How it differs from a normal server:

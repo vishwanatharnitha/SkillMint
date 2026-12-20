@@ -26,12 +26,13 @@ module.exports = {
         // auto: MySQL when DB_HOST is set, otherwise the local database. A configured
         // MySQL server is never swapped for the local one behind the user's back.
         driver: env.DB_DRIVER || 'auto',
-        host: env.DB_HOST,
-        port: Number(env.DB_PORT) || 3306,
-        user: env.DB_USER || 'root',
-        password: env.DB_PASSWORD || '',
+        // The TIDB_ names are filled in by TiDB Cloud's own Vercel integration.
+        host: env.DB_HOST || env.TIDB_HOST,
+        port: Number(env.DB_PORT || env.TIDB_PORT) || 3306,
+        user: env.DB_USER || env.TIDB_USER || 'root',
+        password: env.DB_PASSWORD || env.TIDB_PASSWORD || '',
         database: env.DB_NAME || 'skillmint_db',
-        ssl: env.DB_SSL === 'true',
+        ssl: env.DB_SSL ? env.DB_SSL === 'true' : Boolean(env.TIDB_HOST),
         // The provider's own CA certificate, when it has one: a file path or the text itself.
         readCa: () => env.DB_SSL_CA && (env.DB_SSL_CA.includes('BEGIN CERTIFICATE') ? env.DB_SSL_CA.replace(/\\n/g, '\n') : fs.readFileSync(env.DB_SSL_CA, 'utf8')),
         // Vercel can run several copies of the app, and small databases allow few connections.

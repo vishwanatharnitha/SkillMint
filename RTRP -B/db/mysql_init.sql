@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS users (
     is_online BOOLEAN DEFAULT FALSE,
     last_seen TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS skills (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS skills (
     user_id INT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS messages (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -41,13 +41,13 @@ CREATE TABLE IF NOT EXISTS messages (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (receiver_id) REFERENCES users(id) ON DELETE CASCADE
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS skill_catalog (
     id VARCHAR(40) PRIMARY KEY,
     name VARCHAR(80) NOT NULL,
     category VARCHAR(40) NOT NULL
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS practice_challenges (
     id VARCHAR(40) PRIMARY KEY,
@@ -55,7 +55,7 @@ CREATE TABLE IF NOT EXISTS practice_challenges (
     minutes INT NOT NULL,
     method VARCHAR(30) NOT NULL,
     skills TEXT NOT NULL
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS student_profiles (
     user_id INT PRIMARY KEY,
@@ -76,7 +76,7 @@ CREATE TABLE IF NOT EXISTS student_profiles (
     discoverable TINYINT NOT NULL DEFAULT 1,
     open_to_team TINYINT NOT NULL DEFAULT 0,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS availability (
     user_id INT PRIMARY KEY,
@@ -90,7 +90,7 @@ CREATE TABLE IF NOT EXISTS availability (
     weekend_end VARCHAR(5) NOT NULL DEFAULT '18:00',
     max_hours_week INT NOT NULL DEFAULT 8,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS exam_periods (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -99,7 +99,7 @@ CREATE TABLE IF NOT EXISTS exam_periods (
     start_date VARCHAR(10) NOT NULL,
     end_date VARCHAR(10) NOT NULL,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS employer_profiles (
     user_id INT PRIMARY KEY,
@@ -110,7 +110,7 @@ CREATE TABLE IF NOT EXISTS employer_profiles (
     city VARCHAR(80),
     verification VARCHAR(20) NOT NULL DEFAULT 'unverified',
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS verification_records (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -121,7 +121,7 @@ CREATE TABLE IF NOT EXISTS verification_records (
     created_at DATETIME NOT NULL,
     decided_at DATETIME,
     FOREIGN KEY (employer_id) REFERENCES users(id) ON DELETE CASCADE
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS student_skills (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -133,7 +133,7 @@ CREATE TABLE IF NOT EXISTS student_skills (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (skill_id) REFERENCES skill_catalog(id),
     CONSTRAINT uq_student_skill UNIQUE (user_id, skill_id)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS files (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -144,7 +144,7 @@ CREATE TABLE IF NOT EXISTS files (
     data MEDIUMBLOB NOT NULL,
     created_at DATETIME NOT NULL,
     FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS skill_evidence (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -164,7 +164,7 @@ CREATE TABLE IF NOT EXISTS skill_evidence (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (skill_id) REFERENCES skill_catalog(id),
     INDEX idx_evidence_user (user_id, skill_id)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS challenge_submissions (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -178,7 +178,7 @@ CREATE TABLE IF NOT EXISTS challenge_submissions (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (challenge_id) REFERENCES practice_challenges(id),
     INDEX idx_submission_user (user_id, challenge_id)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS gigs (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -208,7 +208,7 @@ CREATE TABLE IF NOT EXISTS gigs (
     created_at DATETIME NOT NULL,
     FOREIGN KEY (employer_id) REFERENCES users(id) ON DELETE CASCADE,
     INDEX idx_gigs_open (workspace, status)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS gig_requirements (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -218,7 +218,7 @@ CREATE TABLE IF NOT EXISTS gig_requirements (
     FOREIGN KEY (gig_id) REFERENCES gigs(id) ON DELETE CASCADE,
     FOREIGN KEY (skill_id) REFERENCES skill_catalog(id),
     CONSTRAINT uq_gig_skill UNIQUE (gig_id, skill_id)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS gig_views (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -228,7 +228,7 @@ CREATE TABLE IF NOT EXISTS gig_views (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (gig_id) REFERENCES gigs(id) ON DELETE CASCADE,
     CONSTRAINT uq_gig_view UNIQUE (user_id, gig_id)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS teams (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -239,7 +239,7 @@ CREATE TABLE IF NOT EXISTS teams (
     FOREIGN KEY (gig_id) REFERENCES gigs(id) ON DELETE CASCADE,
     FOREIGN KEY (lead_id) REFERENCES users(id) ON DELETE CASCADE,
     CONSTRAINT uq_team_lead_gig UNIQUE (gig_id, lead_id)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS team_members (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -253,7 +253,7 @@ CREATE TABLE IF NOT EXISTS team_members (
     FOREIGN KEY (team_id) REFERENCES teams(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     CONSTRAINT uq_team_member UNIQUE (team_id, user_id)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS team_tasks (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -263,7 +263,7 @@ CREATE TABLE IF NOT EXISTS team_tasks (
     done TINYINT NOT NULL DEFAULT 0,
     created_at DATETIME NOT NULL,
     FOREIGN KEY (team_id) REFERENCES teams(id) ON DELETE CASCADE
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS team_messages (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -273,7 +273,7 @@ CREATE TABLE IF NOT EXISTS team_messages (
     created_at DATETIME NOT NULL,
     FOREIGN KEY (team_id) REFERENCES teams(id) ON DELETE CASCADE,
     FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS applications (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -293,7 +293,7 @@ CREATE TABLE IF NOT EXISTS applications (
     FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE,
     CONSTRAINT uq_application UNIQUE (gig_id, student_id),
     INDEX idx_app_student (student_id, status)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS application_history (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -305,7 +305,7 @@ CREATE TABLE IF NOT EXISTS application_history (
     note TEXT,
     created_at DATETIME NOT NULL,
     FOREIGN KEY (application_id) REFERENCES applications(id) ON DELETE CASCADE
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS work_submissions (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -320,7 +320,7 @@ CREATE TABLE IF NOT EXISTS work_submissions (
     reviewed_at DATETIME,
     FOREIGN KEY (application_id) REFERENCES applications(id) ON DELETE CASCADE,
     CONSTRAINT uq_submission_version UNIQUE (application_id, version)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS simulated_payments (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -334,7 +334,7 @@ CREATE TABLE IF NOT EXISTS simulated_payments (
     FOREIGN KEY (application_id) REFERENCES applications(id) ON DELETE CASCADE,
     FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE,
     CONSTRAINT uq_payment UNIQUE (application_id, student_id)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS earning_milestones (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -344,7 +344,7 @@ CREATE TABLE IF NOT EXISTS earning_milestones (
     seen TINYINT NOT NULL DEFAULT 0,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     CONSTRAINT uq_milestone UNIQUE (user_id, code)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS notifications (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -357,7 +357,7 @@ CREATE TABLE IF NOT EXISTS notifications (
     created_at DATETIME NOT NULL,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     INDEX idx_notification_user (user_id, is_read)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS reports (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -373,7 +373,7 @@ CREATE TABLE IF NOT EXISTS reports (
     FOREIGN KEY (reporter_id) REFERENCES users(id) ON DELETE CASCADE,
     CONSTRAINT uq_report UNIQUE (reporter_id, target_type, target_id),
     INDEX idx_report_target (target_type, target_id)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS blocks (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -382,7 +382,7 @@ CREATE TABLE IF NOT EXISTS blocks (
     FOREIGN KEY (blocker_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (blocked_id) REFERENCES users(id) ON DELETE CASCADE,
     CONSTRAINT uq_block UNIQUE (blocker_id, blocked_id)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS payout_methods (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -393,7 +393,7 @@ CREATE TABLE IF NOT EXISTS payout_methods (
     ending VARCHAR(4) NOT NULL,
     created_at DATETIME NOT NULL,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS withdrawals (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -413,7 +413,7 @@ CREATE TABLE IF NOT EXISTS withdrawals (
     CONSTRAINT uq_withdrawal_request UNIQUE (user_id, request_key),
     CONSTRAINT uq_withdrawal_reference UNIQUE (reference),
     INDEX idx_withdrawal_user (user_id, status)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS withdrawal_events (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -422,18 +422,18 @@ CREATE TABLE IF NOT EXISTS withdrawal_events (
     created_at DATETIME NOT NULL,
     FOREIGN KEY (withdrawal_id) REFERENCES withdrawals(id) ON DELETE CASCADE,
     CONSTRAINT uq_withdrawal_event UNIQUE (withdrawal_id, status)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS revoked_tokens (
     jti VARCHAR(36) PRIMARY KEY,
     expires_at DATETIME NOT NULL,
     INDEX idx_revoked_expiry (expires_at)
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 CREATE TABLE IF NOT EXISTS app_state (
     name VARCHAR(40) PRIMARY KEY,
     value VARCHAR(100) NOT NULL
-);
+) /*T![auto_id_cache] AUTO_ID_CACHE 1 */;
 
 -- Columns added to the original SkillSwap tables
 ALTER TABLE users ADD COLUMN full_name VARCHAR(120);

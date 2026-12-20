@@ -6,6 +6,8 @@
 const PK = { mysql: 'INT AUTO_INCREMENT PRIMARY KEY', sqlite: 'INTEGER PRIMARY KEY AUTOINCREMENT' };
 const user = (col, extra = 'NOT NULL') => [`${col} INT ${extra}`, `FOREIGN KEY (${col}) REFERENCES users(id) ON DELETE CASCADE`];
 const ref = (col, table, extra = 'NOT NULL') => [`${col} INT ${extra}`, `FOREIGN KEY (${col}) REFERENCES ${table}(id) ON DELETE CASCADE`];
+// MySQL reads this as a comment. TiDB then numbers rows in order, as MySQL does.
+const TIDB_IDS = ' /*T![auto_id_cache] AUTO_ID_CACHE 1 */';
 const FLAG = (col, def = 0) => `${col} TINYINT NOT NULL DEFAULT ${def}`;
 
 // [table, columns, { unique: [[name, cols]], index: [[name, cols]] }]; '#id' = auto key
@@ -71,7 +73,7 @@ function statements(dialect) {
         }
         for (const [n, on] of extra.unique || []) constraints.push(`CONSTRAINT ${n} UNIQUE (${on})`);
         if (dialect === 'mysql') for (const [n, on] of extra.index || []) constraints.push(`INDEX ${n} (${on})`);
-        out.push(`CREATE TABLE IF NOT EXISTS ${name} (\n    ${[...defs, ...constraints].join(',\n    ')}\n)`);
+        out.push(`CREATE TABLE IF NOT EXISTS ${name} (\n    ${[...defs, ...constraints].join(',\n    ')}\n)${dialect === 'mysql' ? TIDB_IDS : ''}`);
         if (dialect === 'sqlite') for (const [n, on] of extra.index || []) out.push(`CREATE INDEX IF NOT EXISTS ${n} ON ${name} (${on})`);
     }
     return out;
