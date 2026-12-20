@@ -10,11 +10,11 @@ The palette was chosen to sit comfortably beside a student brand. It does not us
 
 The name is SkillMint, written as one word. The tagline is "Discover. Prove. Earn."
 
-The mark is a coin above two new leaves. Together they also read as a person with raised arms: skill in the student, growth in the leaves, earning in the coin. It is in `RTRP -F/public/icon.svg`. The mark is white leaves on a red tile.
+The mark is a coin above two new leaves. Together they also read as a person with raised arms: skill in the student, growth in the leaves, earning in the coin. It is in `RTRP-F/public/icon.svg`. The mark is white leaves on a red tile.
 
 ## Design system
 
-Tokens are in `RTRP -F/src/index.css`; components are in `RTRP -F/src/components/ui.jsx`.
+Tokens are in `RTRP-F/src/index.css`; components are in `RTRP-F/src/components/ui.jsx`.
 
 | Token | Value | Use |
 | --- | --- | --- |

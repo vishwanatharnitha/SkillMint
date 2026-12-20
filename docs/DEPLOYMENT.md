@@ -10,8 +10,8 @@ You need a hosted MySQL 8 database, and Node.js 22.13 or newer on the server.
 
 | Service | Folder | Public path |
 | --- | --- | --- |
-| `backend` | `RTRP -B` (Express) | `/api/` and everything under it |
-| `frontend` | `RTRP -F` (React, Vite) | Everything else |
+| `backend` | `RTRP-B` (Express) | `/api/` and everything under it |
+| `frontend` | `RTRP-F` (React, Vite) | Everything else |
 
 There are no bindings, because the frontend runs in the visitor's browser and calls `/api` on the same address. `legacy/skillswap` is not a service and is left out of the upload.
 
@@ -23,7 +23,7 @@ There are no bindings, because the frontend runs in the visitor's browser and ca
 
 How it differs from a normal server:
 
-- `RTRP -B/index.js` is the entry. The first request creates missing tables, and later starts skip that step. The very first one can take a while.
+- `RTRP-B/index.js` is the entry. The first request creates missing tables, and later starts skip that step. The very first one can take a while.
 - Each copy of the app uses up to 4 database connections. Change this with `DB_POOL_SIZE`.
 - Request limits are counted per copy of the app, so they are looser than on one server. A public release should move them to a shared store.
 - The optional demo during a database outage is temporary and can differ between copies of the app.
@@ -59,4 +59,4 @@ For a short demo without MySQL, set `DB_DRIVER` to `sqlite`. Data is lost whenev
 
 1. Sign up as a student in the live workspace.
 2. Run the demo story once, then reset the demo.
-3. For a live admin, run `npm --prefix "RTRP -B" run create-admin`.
+3. For a live admin, run `npm --prefix "RTRP-B" run create-admin`.

@@ -15,15 +15,15 @@ flowchart LR
 
 | Folder | Holds |
 | --- | --- |
-| `RTRP -B/domain` | Pure rules with no database access. This is where to change a weight or a risk check |
-| `RTRP -B/services` | Loading, saving and notifications |
-| `RTRP -B/routes` | One file per area of the API |
-| `RTRP -B/db` | Schema, migration, seed data, database adapter |
-| `RTRP -F/src/components` | Design system and shared parts |
-| `RTRP -F/src/pages` | Screens |
+| `RTRP-B/domain` | Pure rules with no database access. This is where to change a weight or a risk check |
+| `RTRP-B/services` | Loading, saving and notifications |
+| `RTRP-B/routes` | One file per area of the API |
+| `RTRP-B/db` | Schema, migration, seed data, database adapter |
+| `RTRP-F/src/components` | Design system and shared parts |
+| `RTRP-F/src/pages` | Screens |
 | `legacy/skillswap` | The original project, unchanged |
 
-The folder names `RTRP -B` and `RTRP -F` come from the original repository.
+The folder names `RTRP-B` and `RTRP-F` come from the original repository.
 
 ## Decisions
 
@@ -103,7 +103,7 @@ stateDiagram-v2
   payment_received --> [*]
 ```
 
-An employer may skip ahead to shortlisted or selected, and may reject before selecting. A student may withdraw until work starts. The rules are in `RTRP -B/domain/workflow.js`.
+An employer may skip ahead to shortlisted or selected, and may reject before selecting. A student may withdraw until work starts. The rules are in `RTRP-B/domain/workflow.js`.
 
 ## Simulated withdrawals
 
@@ -123,7 +123,7 @@ stateDiagram-v2
 - **Duplicates.** Each request has its own key, unique per student. Sending it again returns the same withdrawal. The student's row is locked while the balance is checked, so two requests cannot spend the same money.
 - **Refunds.** Each change checks the status it starts from, and each status is recorded once, so a refund cannot happen twice.
 - **Timing.** A transfer takes a few seconds and moves on when the wallet is next read. A bank name or UPI handle containing "fail" shows the failure and refund.
-- **Fee.** None at present. It is one number in `RTRP -B/domain/wallet.js`.
+- **Fee.** None at present. It is one number in `RTRP-B/domain/wallet.js`.
 - **First ₹500** reads payments only, so withdrawing does not change it.
 
 ### Before any real payout

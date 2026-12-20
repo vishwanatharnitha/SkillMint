@@ -3,12 +3,12 @@
   "regions": ["sin1"],
   "services": {
     "backend": {
-      "root": "RTRP -B",
+      "root": "RTRP-B",
       "framework": "express",
       "entrypoint": "index.js"
     },
     "frontend": {
-      "root": "RTRP -F",
+      "root": "RTRP-F",
       "framework": "vite",
       "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
       "headers": [

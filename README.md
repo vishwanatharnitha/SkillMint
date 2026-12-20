@@ -1,4 +1,4 @@
-<img src="RTRP%20-F/public/icon.svg" alt="SkillMint logo" width="72">
+<img src="RTRP-F/public/icon.svg" alt="SkillMint logo" width="72">
 
 # SkillMint
 
@@ -34,11 +34,11 @@ Connect the phone to the same Wi-Fi, find your computer's address with `ipconfig
 
 ### Use MySQL
 
-1. Copy `RTRP -B/.env.example` to `RTRP -B/.env`.
+1. Copy `RTRP-B/.env.example` to `RTRP-B/.env`.
 2. Fill in `DB_HOST`, `DB_USER`, `DB_PASSWORD` and `JWT_SECRET`. The database is named `skillmint_db` unless you change `DB_NAME`.
 3. Run `npm start`.
 
-The server creates the database if its user is allowed to, then adds missing tables and columns. It never drops anything. To create the tables by hand, run `RTRP -B/db/mysql_init.sql`.
+The server creates the database if its user is allowed to, then adds missing tables and columns. It never drops anything. To create the tables by hand, run `RTRP-B/db/mysql_init.sql`.
 
 | Variable | Purpose |
 | --- | --- |
@@ -48,18 +48,18 @@ The server creates the database if its user is allowed to, then adds missing tab
 | `PORT` | Backend port, 5000 by default |
 | `FRONTEND_URL` | Frontend address allowed by CORS, when hosted separately |
 | `DEMO_MODE` | Turns the demo accounts on or off |
-| `VITE_API_BASE_URL` (in `RTRP -F/.env`) | API address, only when it is not on the same site |
+| `VITE_API_BASE_URL` (in `RTRP-F/.env`) | API address, only when it is not on the same site |
 
 ### Other commands
 
 | Command | What it does |
 | --- | --- |
 | `npm test` | Backend tests on a temporary SQLite database |
-| `npm --prefix "RTRP -B" run test:mysql` | The same tests on your MySQL server, in a separate `skillmint_test` database |
+| `npm --prefix "RTRP-B" run test:mysql` | The same tests on your MySQL server, in a separate `skillmint_test` database |
 | `npm run lint` | Frontend lint |
 | `npm run seed` | Resets the demo workspace only |
-| `npm --prefix "RTRP -B" run migrate` | Adds missing tables and columns |
-| `npm --prefix "RTRP -B" run create-admin` | Creates an admin for the live workspace |
+| `npm --prefix "RTRP-B" run migrate` | Adds missing tables and columns |
+| `npm --prefix "RTRP-B" run create-admin` | Creates an admin for the live workspace |
 
 ## Try the demo
 
@@ -123,7 +123,7 @@ Around these sits the full lifecycle: apply, review, shortlist, select, start, s
 Browser (React, Vite)  --fetch-->  Express API (/api)  --mysql2 pool-->  MySQL (skillmint_db)
 ```
 
-- **Frontend:** every page loads and saves through [`src/lib/api.js`](RTRP%20-F/src/lib/api.js).
+- **Frontend:** every page loads and saves through [`src/lib/api.js`](RTRP-F/src/lib/api.js).
 - **Backend:** routes check the session, role and ownership, then run parameterised queries. Steps that change several tables run in one transaction.
 - **Live and demo workspaces** share the tables but never see each other's accounts or gigs.
 - **If MySQL goes down,** the app says so, keeps trying to reconnect, and offers the demo as a choice. It never swaps live data for sample data by itself.
