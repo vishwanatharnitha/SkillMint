@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope Variable", system-ui, sans-serif;
+  --font-display: "Manrope Variable", system-ui, sans-serif;
+  /* Text */
+  --color-ink: #1f2937;
+  --color-soft: #4b5563;
+  --color-mute: #6b7280;
+  --color-on: #ffffff; /* text on red buttons */
+  /* Surfaces and lines */
+  --color-page: #ffffff;
+  --color-panel: #ffffff;
+  --color-paper: #faf9f8;
+  --color-fill: #f5f4f3;
+  --color-track: #e9e7e5;
+  --color-line: #e9e6e4;
+  --color-edge: #d5d0cd;
+  /* Accent: red */
+  --color-brand: #ce2130;
+  --color-brand-dark: #a81a26;
+  --color-brand-soft: #fcf5f3;
+  /* Meaning only: success, caution, error */
+  --color-win: #15803d;
+  --color-win-soft: #f0fdf4;
+  --color-warn: #a34a07;
+  --color-warn-soft: #fffbeb;
+  --color-risk: #b42318;
+  --color-risk-soft: #fdf0ed;
+  --radius-card: 12px;
+}
+
+@layer base {
+  html { scrollbar-gutter: stable; color-scheme: light; background: var(--color-page); }
+  body { @apply bg-page font-sans text-ink antialiased; font-size: 15px; line-height: 1.55; }
+  h1, h2, h3 { @apply font-bold tracking-tight; text-wrap: balance; }
+  h1 { @apply text-2xl leading-tight sm:text-[28px]; }
+  h2 { @apply text-lg leading-snug; }
+  p { text-wrap: pretty; }
+  button, select, summary, [type='checkbox'], [type='radio'] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; border-radius: 6px; }
+  dialog { margin: auto; }
+  dialog::backdrop { background: rgb(31 41 55 / 0.4); }
+}
+
+@layer components {
+  .card { @apply rounded-card border border-line bg-panel; box-shadow: 0 1px 3px rgb(31 41 55 / 0.05); }
+  .input { @apply min-h-11 w-full rounded-lg border border-edge bg-panel px-3.5 py-2.5 text-ink placeholder:text-mute focus:border-brand; }
+  textarea.input { min-height: 104px; }
+  .link { @apply font-semibold text-brand-dark underline decoration-edge underline-offset-4 hover:decoration-brand; }
+  .num { font-variant-numeric: tabular-nums; }
+}
+
+/* Motion. Headings are revealed from left to right, everything else rises into place.
+   It runs when an element appears, so every page and every loaded result gets it. */
+@keyframes sweep {
+  from { mask-image: linear-gradient(100deg, #000 40%, transparent 60%); mask-size: 250% 100%; mask-position: 100% 0; }
+  to { mask-image: linear-gradient(100deg, #000 40%, transparent 60%); mask-size: 250% 100%; mask-position: 0 0; }
+}
+@keyframes flow { from { opacity: 0; transform: translateY(16px); } }
+@keyframes word { from { opacity: 0; transform: translateY(0.6em); filter: blur(6px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: translateY(14px) scale(0.98); } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes grow { from { transform: scaleX(0); } }
+@keyframes fall { 0% { transform: translateY(-20px) rotate(0); opacity: 1; } 100% { transform: translateY(420px) rotate(540deg); opacity: 0; } }
+@keyframes pulse-soft { 50% { opacity: 0.55; } }
+
+@layer base {
+  a, button, input, select, textarea { transition: color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, text-decoration-color 0.25s ease, transform 0.25s ease; }
+  main :is(h1, h2, h3) { animation: sweep 0.9s ease-out backwards; }
+  main :is(p, dl, form, .card):not(.card *, form *) { animation: flow 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  main h1 ~ p, main h1 ~ div { animation-delay: 0.12s; }
+  main li .card, main article.card { transition: transform 0.3s ease, border-color 0.3s ease; }
+  main article.card:hover { transform: translateY(-3px); }
+  main :is(li, article):nth-child(2) { --wait: 0.07s; }
+  main :is(li, article):nth-child(3) { --wait: 0.14s; }
+  main :is(li, article):nth-child(4) { --wait: 0.21s; }
+  main :is(li, article):nth-child(5) { --wait: 0.28s; }
+  main :is(li, article):nth-child(n + 6) { --wait: 0.35s; }
+  main li .card:not(.card *), main article.card, main .card > li { animation-delay: var(--wait, 0s); }
+  main .card > li { animation: fade 0.6s ease-out backwards; animation-delay: var(--wait, 0s); }
+  dialog[open] { animation: pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  dialog[open]::backdrop { animation: fade 0.35s ease-out; }
+}
+.word { display: inline-block; animation: word 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.rise { animation: rise 0.35s ease-out; }
+.grow { transform-origin: left; animation: grow 1s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.skeleton { @apply rounded-card bg-fill; animation: pulse-soft 1.4s ease-in-out infinite; }
+/* Homepage sections glide in as you scroll, where the browser supports it. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .glide { animation: flow linear backwards; animation-timeline: view(); animation-range: entry 0px entry 180px; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, ::backdrop { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
