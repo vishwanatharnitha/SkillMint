@@ -14,6 +14,8 @@ Built for Student Tribe Product Hackathon 2026, Challenge 02: st. GIGS. This is 
 | --- | --- |
 | ![Trust Radar on a risky listing](docs/screenshots/trust-radar.jpg) | ![Employer reviewing skill evidence](docs/screenshots/applicants.jpg) |
 
+**Live:** https://skillmint.vercel.app. One Vercel project runs the frontend and the backend, with a free TiDB Cloud Starter database (MySQL-compatible). [Deployment](docs/DEPLOYMENT.md) has the steps.
+
 ## Run it
 
 You need Node.js 22.13 or newer, and MySQL 8 for the live workspace. Without MySQL settings the app uses a local SQLite database, so you can still try everything.
@@ -107,8 +109,7 @@ Around these sits the full lifecycle: apply, review, shortlist, select, start, s
 
 ## Known limitations
 
-- It has been tested on MySQL 8.4.6 on one computer, not on a hosted MySQL service or over TLS.
-- It is not deployed. [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) has the configuration and steps.
+- The live site runs on free plans: Vercel Hobby and TiDB Cloud Starter (5 GiB, monthly request limit). The first request after a quiet spell is slower.
 - There is no email, so no address verification or password reset.
 - Messages refresh every few seconds; they are not pushed.
 - Rate limits are held in memory, so they apply per server instance.

@@ -1,6 +1,6 @@
 # Deployment
 
-**Status: not deployed.** The steps below have not been tried on a host. A clean install, build and production start were tested locally.
+**Status: deployed on Vercel** at https://skillmint.vercel.app, with TiDB Cloud Starter in Singapore (`ap-southeast-1`). Option 2 (Render) has not been tried.
 
 You need a hosted MySQL 8 database, and Node.js 22.13 or newer on the server.
 
@@ -17,7 +17,7 @@ There are no bindings, because the frontend runs in the visitor's browser and ca
 
 1. Create a hosted MySQL 8 database. TiDB Cloud Starter is MySQL-compatible and has a free plan without a card. Its Vercel integration fills in the `TIDB_` variables, which the app reads, so no `DB_` values are needed.
 2. In Vercel, import the repository. Keep the root directory as the repository root.
-3. Before deploying, add the settings below as environment variables. `NODE_ENV` and `FRONTEND_URL` are not needed.
+3. Before deploying, add `JWT_SECRET` (as a Secret), `DB_DRIVER=mysql` and, for the demo accounts, `DEMO_MODE=true`. With TiDB, install its Vercel integration for the project: it adds `TIDB_HOST`, `TIDB_PORT`, `TIDB_USER`, `TIDB_PASSWORD` and `TIDB_DATABASE`, and the app turns on TLS by itself. `NODE_ENV` and `FRONTEND_URL` are not needed.
 4. Create the database in Singapore, or change `regions` in `vercel.json` to the region closest to it. A distant database makes every page slow.
 5. Deploy, then open `/api/health`. It should return `{"status":"ok","database":"mysql","connected":true}`.
 
