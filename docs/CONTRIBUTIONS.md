@@ -2,7 +2,7 @@
 
 ## Original project
 
-SkillMint starts from **SkillSwap**, https://github.com/Gopulucky/RTRP, a platform where students trade skills for time credits. Its README names the ISC license. An unchanged copy is in `legacy/skillswap`, without installed packages.
+SkillMint starts from **SkillSwap**, https://github.com/Gopulucky/RTRP, a platform where students trade skills for time credits. Its README names the ISC license.
 
 Check that the hackathon rules allow building on an earlier project, and declare it when you submit. We have not seen a rule either way.
 
@@ -19,7 +19,7 @@ Check that the hackathon rules allow building on an earlier project, and declare
 - The three original tables, with a few added columns
 - The approach to passwords and tokens
 
-The screens, routes and styling were rewritten. Time credits, the skill marketplace and video links are not part of the new app; they remain in `legacy/skillswap`.
+The screens, routes and styling were rewritten. Time credits, the skill marketplace and video links are not part of the new app.
 
 ## What is new
 
@@ -42,6 +42,12 @@ This work was written with the help of Claude, an AI coding assistant. Mention t
 - Lint reported 16 problems. It now reports none.
 
 ## Changelog
+
+**1.6.0**
+
+- Live on Vercel at https://skillmint.vercel.app, with a free TiDB Cloud database.
+- The app folders are now `SkillMint-Backend` and `SkillMint-Frontend`.
+- Removed the archived copy of the original project. It is in the Git history and at the original repository.
 
 **1.5.0**
 

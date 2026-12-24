@@ -21,9 +21,8 @@ flowchart LR
 | `SkillMint-Backend/db` | Schema, migration, seed data, database adapter |
 | `SkillMint-Frontend/src/components` | Design system and shared parts |
 | `SkillMint-Frontend/src/pages` | Screens |
-| `legacy/skillswap` | The original project, unchanged |
 
-The folder names `SkillMint-Backend` and `SkillMint-Frontend` come from the original repository.
+The two-folder layout, one for the backend and one for the frontend, comes from the original repository.
 
 ## Decisions
 

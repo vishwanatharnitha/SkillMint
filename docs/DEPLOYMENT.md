@@ -13,7 +13,7 @@ You need a hosted MySQL 8 database, and Node.js 22.13 or newer on the server.
 | `backend` | `SkillMint-Backend` (Express) | `/api/` and everything under it |
 | `frontend` | `SkillMint-Frontend` (React, Vite) | Everything else |
 
-There are no bindings, because the frontend runs in the visitor's browser and calls `/api` on the same address. `legacy/skillswap` is not a service and is left out of the upload.
+There are no bindings, because the frontend runs in the visitor's browser and calls `/api` on the same address.
 
 1. Create a hosted MySQL 8 database. TiDB Cloud Starter is MySQL-compatible and has a free plan without a card. Its Vercel integration fills in the `TIDB_` variables, which the app reads, so no `DB_` values are needed.
 2. In Vercel, import the repository. Keep the root directory as the repository root.

@@ -1,7 +1,7 @@
 {
   "name": "skillmint-api",
   "version": "1.0.0",
-  "description": "API for SkillMint, built on the SkillSwap (RTRP) project",
+  "description": "API for SkillMint, built on the SkillSwap project",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
