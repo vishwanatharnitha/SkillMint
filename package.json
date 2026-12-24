@@ -5,12 +5,12 @@
   "description": "SkillMint: Discover. Prove. Earn.",
   "engines": { "node": ">=22.13" },
   "scripts": {
-    "setup": "npm ci --include=dev --prefix \"RTRP-B\" && npm ci --include=dev --prefix \"RTRP-F\"",
-    "build": "npm run build --prefix \"RTRP-F\"",
-    "start": "npm start --prefix \"RTRP-B\"",
+    "setup": "npm ci --include=dev --prefix \"SkillMint-Backend\" && npm ci --include=dev --prefix \"SkillMint-Frontend\"",
+    "build": "npm run build --prefix \"SkillMint-Frontend\"",
+    "start": "npm start --prefix \"SkillMint-Backend\"",
     "dev": "node scripts/dev.js",
-    "test": "npm test --prefix \"RTRP-B\"",
-    "lint": "npm run lint --prefix \"RTRP-F\"",
-    "seed": "npm run seed --prefix \"RTRP-B\""
+    "test": "npm test --prefix \"SkillMint-Backend\"",
+    "lint": "npm run lint --prefix \"SkillMint-Frontend\"",
+    "seed": "npm run seed --prefix \"SkillMint-Backend\""
   }
 }

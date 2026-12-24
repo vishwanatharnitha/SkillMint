@@ -79,7 +79,7 @@ app.use('/api', require('./routes/socialRoutes'));
 app.use('/api', (req, res, next) => next(new ApiError(404, 'This address does not exist.')));
 
 // In production one server can host both the API and the built frontend.
-const dist = path.join(__dirname, '..', 'RTRP-F', 'dist');
+const dist = path.join(__dirname, '..', 'SkillMint-Frontend', 'dist');
 if (fs.existsSync(path.join(dist, 'index.html'))) {
     app.use('/assets', express.static(path.join(dist, 'assets'), { immutable: true, maxAge: '1y', fallthrough: false }));
     app.use(express.static(dist));

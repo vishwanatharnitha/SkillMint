@@ -1,6 +1,6 @@
 # Requirement coverage
 
-"API test" means an automated test in `RTRP-B/test`. "Browser" means it was used in the running app. See the [test report](TEST_REPORT.md).
+"API test" means an automated test in `SkillMint-Backend/test`. "Browser" means it was used in the running app. See the [test report](TEST_REPORT.md).
 
 ## Required
 

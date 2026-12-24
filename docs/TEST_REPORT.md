@@ -98,7 +98,7 @@ Tested on 24 December 2026 at https://skillmint.vercel.app, with the database in
 | Two pages scrolled sideways on a phone | Fixed |
 | The celebration appeared at the top of the screen | Centred |
 | Employers could see wording written for students | Separate wording |
-| Vercel rejected the space in the `RTRP -B` folder name | The folders are now `RTRP-B` and `RTRP-F` |
+| Vercel rejected the space in the `RTRP -B` folder name | The folders are now `SkillMint-Backend` and `SkillMint-Frontend` |
 | On TiDB, approving work failed: a join condition cannot contain a subquery | Both such queries were rewritten, and they still pass on MySQL and SQLite |
 | On TiDB, a balance could be read from before another withdrawal finished | Transactions read committed data |
 
