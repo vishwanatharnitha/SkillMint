@@ -72,6 +72,15 @@ The API checks ran on SQLite and MySQL. The browser checks ran on MySQL.
 
 On the final build, the only console error in the story was the expected one from submitting a challenge without its self-review.
 
+## Live site, on Vercel with TiDB Cloud
+
+Tested on 24 December 2026 at https://skillmint.vercel.app, with the database in TiDB Cloud Starter over TLS. `/api/health` returned `{"status":"ok","database":"mysql","connected":true}`.
+
+- The browser workflow above passed all 51 checks on the live site: registration, login, a new gig, applying, selection, submitted work, approval, the simulated payment, the wallet, bank and UPI withdrawals with a refund, and the First ₹500 Mission after a refresh and a new login. It also opened a demo account and its gigs.
+- 37 pages at five screen sizes had no layout problems and no browser errors.
+- The only console errors were the expected refusals of a duplicate email (409) and a wrong password (401).
+- The test accounts and their data were deleted from the live database afterwards. Only the fictional demo workspace is left.
+
 ## Found and fixed
 
 | Problem | Fix |
@@ -89,11 +98,13 @@ On the final build, the only console error in the story was the expected one fro
 | Two pages scrolled sideways on a phone | Fixed |
 | The celebration appeared at the top of the screen | Centred |
 | Employers could see wording written for students | Separate wording |
+| Vercel rejected the space in the `RTRP -B` folder name | The folders are now `RTRP-B` and `RTRP-F` |
+| On TiDB, approving work failed: a join condition cannot contain a subquery | Both such queries were rewritten, and they still pass on MySQL and SQLite |
+| On TiDB, a balance could be read from before another withdrawal finished | Transactions read committed data |
 
 ## Not tested
 
-- A hosted MySQL service, or MySQL over TLS
-- Any hosted deployment. Vercel's own build could not run locally, because Windows Application Control blocked one of its tools
+- Hosts other than Vercel, such as Render
 - Firefox, Safari or a physical phone
 - A screen reader
 - Load or many people at once
