@@ -121,7 +121,7 @@ async function canRead(fileId, ownerId, user) {
     const uid = user.id;
     const work = await db.get("SELECT w.id FROM work_submissions w JOIN applications a ON a.id = w.application_id JOIN gigs g ON g.id = a.gig_id WHERE w.file_id = ? AND (g.employer_id = ? OR a.student_id = ? OR a.team_id IN (SELECT team_id FROM team_members WHERE user_id = ? AND status = 'accepted'))", [fileId, uid, uid, uid]);
     if (work) return true;
-    return Boolean(await db.get("SELECT e.id FROM skill_evidence e JOIN applications a ON (a.student_id = e.user_id OR a.team_id IN (SELECT team_id FROM team_members WHERE user_id = e.user_id AND status = 'accepted')) JOIN gigs g ON g.id = a.gig_id WHERE e.file_id = ? AND e.visible = 1 AND g.employer_id = ? AND a.status <> 'withdrawn'", [fileId, uid]));
+    return Boolean(await db.get("SELECT e.id FROM skill_evidence e JOIN applications a ON a.status <> 'withdrawn' JOIN gigs g ON g.id = a.gig_id WHERE e.file_id = ? AND e.visible = 1 AND g.employer_id = ? AND (a.student_id = e.user_id OR a.team_id IN (SELECT team_id FROM team_members WHERE user_id = e.user_id AND status = 'accepted'))", [fileId, uid]));
 }
 router.get('/files/:id', async (req, res) => {
     const f = await db.get('SELECT * FROM files WHERE id = ?', [v.id(req.params.id)]);

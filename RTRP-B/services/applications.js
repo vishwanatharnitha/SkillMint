@@ -72,7 +72,10 @@ async function detail(id, user) {
     ]);
     // The employer sees where to pay only while a payment is waiting to be recorded.
     if (viewer === 'employer') for (const p of payments.filter((x) => x.status === 'pending')) {
-        p.payTo = await db.get('SELECT u.full_name AS student, a.method, a.holder_name, a.provider, a.ending FROM users u LEFT JOIN payout_methods a ON a.id = (SELECT MAX(m.id) FROM payout_methods m WHERE m.user_id = u.id) WHERE u.id = ?', [p.student_id]);
+        // Two plain queries: TiDB does not allow a subquery in a join condition.
+        const who = await db.get('SELECT full_name AS student FROM users WHERE id = ?', [p.student_id]);
+        const method = await db.get('SELECT method, holder_name, provider, ending FROM payout_methods WHERE user_id = ? ORDER BY id DESC LIMIT 1', [p.student_id]);
+        p.payTo = who && { ...who, method: null, holder_name: null, provider: null, ending: null, ...method };
     }
     const candidate = await candidateFor(app, gig, team);
     const out = {
